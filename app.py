@@ -12,6 +12,7 @@ import streamlit.components.v1 as components
 from ai_exposure import ProgressEvent, ScanOptions, ScanResult, scan_stream
 from ai_exposure.models import Evidence, Severity
 from ai_exposure.reporting import render_html_report
+from ai_exposure.reporting.findings_table import finding_row_html
 
 # Live Host fixtures under *.ai-test.cyphersecurity.us (matrix / vercel.json).
 AI_TEST_PAGES_HOSTS = [
@@ -35,30 +36,6 @@ AI_TEST_PAGES_HOSTS = [
     "jupyter.ai-test.cyphersecurity.us",
     "api.ai-test.cyphersecurity.us",
 ]
-
-SEVERITY_COLORS = {
-    "critical": "#c62828",
-    "high": "#ef6c00",
-    "medium": "#f9a825",
-    "low": "#1565c0",
-    "info": "#757575",
-}
-
-
-def _severity_badge(sev: str) -> str:
-    color = SEVERITY_COLORS.get(sev, "#757575")
-    return (
-        f'<span style="background:{color};color:white;padding:2px 8px;'
-        f'border-radius:4px;font-size:0.85em;">{sev}</span>'
-    )
-
-
-def _evidence_badge(ev: str) -> str:
-    return (
-        f'<span style="background:#eceff1;color:#37474f;padding:2px 8px;'
-        f'border-radius:4px;font-size:0.85em;">{ev}</span>'
-    )
-
 
 async def _run_scan(opts: ScanOptions) -> tuple[list[dict], ScanResult | None]:
     events: list[dict] = []
@@ -269,20 +246,7 @@ with tab_findings:
             for f in result.findings
             if f.severity.value in f_sev and f.evidence.value in f_ev
         ]
-        html_rows = []
-        for f in rows:
-            html_rows.append(
-                "<tr>"
-                f"<td>{_severity_badge(f.severity.value)}</td>"
-                f"<td>{_evidence_badge(f.evidence.value)}</td>"
-                f"<td>{f.title}</td>"
-                f"<td>{f.host}</td>"
-                f"<td>{f.owasp_llm or '—'}</td>"
-                f"<td>{f.detail}</td>"
-                f"<td><code>{f.snippet}</code></td>"
-                f'<td><a href="{f.url}">{f.url}</a></td>'
-                "</tr>"
-            )
+        html_rows = [finding_row_html(f) for f in rows]
         st.markdown(
             "<table style='width:100%;font-size:0.9em'><thead><tr>"
             "<th>Severity</th><th>Evidence</th><th>Title</th><th>Host</th>"
