@@ -19,6 +19,11 @@ class Severity(str, Enum):
     critical = "critical"
 
 
+DEFAULT_PORTS: tuple[int, ...] = (
+    80, 443, 3000, 3080, 4000, 5000, 5678, 7860, 8000, 8080, 8501, 8888, 11434,
+)
+
+
 class ScanOptions(BaseModel):
     domain: str
     use_crtsh: bool = True
@@ -26,9 +31,12 @@ class ScanOptions(BaseModel):
     extra_hosts: list[str] = Field(default_factory=list)
     use_dns_wordlist: bool = False
     wordlist_labels: list[str] | None = None  # None = core AI labels
+    use_nested_wordlist: bool = True  # core mode only: {label}.{parent}.{root} under live, non-wildcard parents
     concurrency: int = 20
     timeout_seconds: float = 8.0
-    ports: list[int] = Field(default_factory=lambda: [80, 443, 8000, 8080, 8501, 7860, 11434])
+    # Product defaults: Open WebUI/Langfuse 3000, LibreChat 3080, LiteLLM 4000, MLflow 5000, n8n 5678,
+    # Gradio/Langflow 7860, Jupyter 8888, Ollama 11434, Streamlit 8501.
+    ports: list[int] = Field(default_factory=lambda: list(DEFAULT_PORTS))
     replay_dir: str | None = None
     enabled_detectors: list[str] | None = None
 

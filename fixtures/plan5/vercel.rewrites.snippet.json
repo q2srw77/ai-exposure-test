@@ -1,0 +1,58 @@
+{
+  "_note": "Standalone vercel.json for plan5 leaf (same /f /j-style layout as infra4). Static files only; no functions. Content-Type headers required for SSE.",
+  "rewrites": [
+    {
+      "source": "/sse",
+      "destination": "/m/sse.txt"
+    },
+    {
+      "source": "/tools/list",
+      "destination": "/m/tools-list.json"
+    },
+    {
+      "source": "/assets/plan5-app.js",
+      "destination": "/s/app.js"
+    },
+    {
+      "source": "/assets/plan5-app.js.map",
+      "destination": "/s/app.js.map"
+    },
+    {
+      "source": "/",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sse",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/event-stream"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/tools/list",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    },
+    {
+      "source": "/assets/plan5-app.js.map",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json"
+        }
+      ]
+    }
+  ]
+}

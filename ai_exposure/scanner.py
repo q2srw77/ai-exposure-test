@@ -114,7 +114,8 @@ async def scan_stream(opts: ScanOptions) -> AsyncIterator[ProgressEvent | ScanRe
     if opts.use_dns_wordlist and not opts.replay_dir:
         try:
             wl_hosts = await wordlist.discover(
-                root, opts.wordlist_labels, concurrency=opts.concurrency, timeout=min(opts.timeout_seconds, 5.0)
+                root, opts.wordlist_labels, concurrency=opts.concurrency, timeout=min(opts.timeout_seconds, 5.0),
+                nested=opts.use_nested_wordlist and opts.wordlist_labels is None,
             )
             yield ProgressEvent(
                 stage="discovery", message=f"DNS wordlist resolved {len(wl_hosts)} host(s)", done=1, total=1

@@ -1,0 +1,8 @@
+[
+  { "source": "/api/v1/ping", "destination": "/f/ping.txt" },
+  { "source": "/rest/settings", "destination": "/j/rest_settings.json" },
+  { "source": "/api/v1/heartbeat", "destination": "/j/heartbeat.json" },
+  { "source": "/api/v2/heartbeat", "destination": "/j/heartbeat.json" },
+  { "source": "/openapi.json", "destination": "/j/openapi.json" },
+  { "source": "/", "destination": "/j/root_qdrant.json" }
+]

@@ -57,6 +57,8 @@ class ExposedEndpointsDetector(Detector):
         "/api/v1/version",
         "/api/version",
         "/api/config",
+        "/console/api/setup",
+        "/api/public/health",
         *_AGENT_CARD_PATHS,
         _AI_PLUGIN_PATH,
         _LLMS_TXT_PATH,
@@ -323,6 +325,63 @@ class ExposedEndpointsDetector(Detector):
                 Evidence.confirmed,
                 "LLM06: Excessive Agency",
                 detail,
+            )
+
+        # --- LibreChat: /api/config is public pre-login; match JSON keys (appTitle can be rebranded) ---
+        if (
+            path == "/api/config"
+            and isinstance(data, dict)
+            and "serverDomain" in data
+            and ("registrationEnabled" in data or "socialLogins" in data)
+        ):
+            open_reg = data.get("registrationEnabled") is True
+            name = data.get("appTitle") or "LibreChat"
+            add(
+                "Exposed LibreChat",
+                Severity.high if open_reg else Severity.medium,
+                Evidence.confirmed,
+                "LLM06: Excessive Agency",
+                f"LibreChat /api/config is publicly readable (appTitle={name!r})."
+                + (" Open registration is enabled (registrationEnabled=true)." if open_reg else ""),
+            )
+        if path == "/" and (
+            title_tag.strip() == "librechat" or "librechat - an open source chat application" in low
+        ):
+            add(
+                "Exposed LibreChat UI",
+                Severity.medium,
+                Evidence.probable,
+                "LLM06: Excessive Agency",
+                "Root HTML fingerprints LibreChat (multi-provider chat UI).",
+            )
+
+        # --- Dify: /console/api/setup is unauthenticated by design ---
+        if path == "/console/api/setup" and isinstance(data, dict) and data.get("step") in ("not_started", "finished"):
+            unclaimed = data["step"] == "not_started"
+            add(
+                "Unclaimed Dify install" if unclaimed else "Exposed Dify console",
+                Severity.critical if unclaimed else Severity.medium,
+                Evidence.confirmed,
+                "LLM06: Excessive Agency",
+                "Dify /console/api/setup reports step=not_started: the first visitor can create the admin account."
+                if unclaimed
+                else "Dify console is internet-reachable (/console/api/setup step=finished).",
+            )
+
+        # --- Langfuse: inventory with version (not a vuln by itself) ---
+        if (
+            path == "/api/public/health"
+            and isinstance(data, dict)
+            and "status" in data
+            and "version" in data
+        ):
+            add(
+                "Exposed Langfuse",
+                Severity.low,
+                Evidence.confirmed,
+                "LLM02: Sensitive Information Disclosure",
+                f"Langfuse /api/public/health answered (version={data.get('version')}); "
+                "LLM tracing/observability console is internet-reachable.",
             )
 
         if path == "/":

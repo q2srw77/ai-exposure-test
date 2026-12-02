@@ -110,8 +110,8 @@ with st.sidebar:
     use_dns_wordlist = st.toggle(
         "DNS wordlist",
         key="use_dns_wordlist_toggle",
-        help="Resolves ~40 common AI labels (ai, api, llm, gradio, ollama, …) as <label>.<Domain> via public DNS "
-        "and adds hits. Single-label only — does NOT find nested hosts like *.ai-test.<Domain>; use Extra hosts.",
+        help="Resolves ~71 common AI/product labels (plus nested names like jupyter.cs.<Domain>) (ai, api, llm, gradio, ollama, …) as <label>.<Domain> via public DNS "
+        "and adds hits. Nested names only under common parents (dev, cs, research, …); use Extra hosts for others.",
     )
 
     if "extra_hosts_text" not in st.session_state:

@@ -1,0 +1,3 @@
+event: endpoint
+data: /messages?session_id=plan5-fixture
+

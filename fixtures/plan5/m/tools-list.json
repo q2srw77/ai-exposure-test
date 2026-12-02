@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"search_docs","description":"fixture","inputSchema":{"type":"object"}},{"name":"read_file","description":"fixture (name only)","inputSchema":{"type":"object"}},{"name":"run_command","description":"fixture (name only)","inputSchema":{"type":"object"}}]}}
